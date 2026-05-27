@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Properties — Noir Villas</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-header {
+      padding: 140px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-family: var(--serif);
+      font-size: 52px;
+      font-weight: 300;
+    }
+
+    .page-header p {
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .listings-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 48px;
+      padding: 48px 0 100px;
+    }
+
+    /* SIDEBAR FILTERS */
+    .filters-sidebar {
+      position: sticky;
+      top: 88px;
+      height: fit-content;
+    }
+
+    .filter-section {
+      margin-bottom: 32px;
+    }
+
+    .filter-title {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-muted);
+    }
+
+    .filter-count {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .price-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .price-input-wrapper {
+      position: relative;
+    }
+
+    .price-input-wrapper span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .price-input-wrapper input {
+      width: 100%;
+      padding: 10px 10px 10px 22px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .price-input-wrapper input:focus { border-color: var(--gold); }
+
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-count {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .results-count strong {
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .sort-select {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 32px 8px 14px;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a5754' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color var(--transition);
+    }
+
+    .sort-select:focus { border-color: var(--gold); }
+
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: var(--gold-muted);
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 2px;
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+
+    .filter-tag button {
+      background: none;
+      border: none;
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      opacity: 0.7;
+      transition: opacity var(--transition);
+    }
+
+    .filter-tag button:hover { opacity: 1; }
+
+    .no-results {
+      padding: 80px 20px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .no-results h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 300;
+      margin-bottom: 12px;
+    }
+
+    .no-results p { color: var(--text-muted); font-size: 14px; }
+
+    .reset-filters {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .listings-layout { grid-template-columns: 1fr; }
+      .filters-sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar" class="scrolled">
+  <a href="/" class="nav-logo">Noir <span>Villas</span></a>
+  <ul class="nav-links">
+    <li><a href="/listings" class="active">Properties</a></li>
+    <li><a href="/admin">Admin</a></li>
+    <li><a href="/listings" class="nav-cta">Browse All</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <p class="section-eyebrow">Urban Luxury Portfolio</p>
+    <h1>All Properties</h1>
+    <p>Discover our curated selection of the world's finest urban residences</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="listings-layout">
+
+    <!-- FILTERS SIDEBAR -->
+    <aside class="filters-sidebar">
+      <div class="filter-section">
+        <div class="filter-title">City</div>
+        <div class="filter-options" id="cityFilters">
+          <button class="filter-btn active" data-filter="city" data-value="">All Cities</button>
+          <button class="filter-btn" data-filter="city" data-value="New York">New York</button>
+          <button class="filter-btn" data-filter="city" data-value="Los Angeles">Los Angeles</button>
+          <button class="filter-btn" data-filter="city" data-value="Chicago">Chicago</button>
+          <button class="filter-btn" data-filter="city" data-value="Miami">Miami</button>
+          <button class="filter-btn" data-filter="city" data-value="Washington D.C.">Washington D.C.</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Property Type</div>
+        <div class="filter-options">
+          <button class="filter-btn active" data-filter="type" data-value="">All Types</button>
+          <button class="filter-btn" data-filter="type" data-value="Penthouse">Penthouse</button>
+          <button class="filter-btn" data-filter="type" data-value="Loft">Loft</button>
+          <button class="filter-btn" data-filter="type" data-value="Apartment">Apartment</button>
+          <button class="filter-btn" data-filter="type" data-value="Villa">Villa</button>
+          <button class="filter-btn" data-filter="type" data-value="Townhouse">Townhouse</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Bedrooms</div>
+        <div class="filter-options">
+          <button class="filter-btn active" data-filter="bedrooms" data-value="">Any</button>
+          <button class="filter-btn" data-filter="bedrooms" data-value="1">1+ Bedroom</button>
+          <button class="filter-btn" data-filter="bedrooms" data-value="2">2+ Bedrooms</button>
+          <button class="filter-btn" data-filter="bedrooms" data-value="3">3+ Bedrooms</button>
+          <button class="filter-btn" data-filter="bedrooms" data-value="4">4+ Bedrooms</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Price Per Night</div>
+        <div class="price-inputs">
+          <div class="price-input-wrapper">
+            <span>$</span>
+            <input type="number" id="minPrice" placeholder="Min" min="0">
+          </div>
+          <div class="price-input-wrapper">
+            <span>$</span>
+            <input type="number" id="maxPrice" placeholder="Max" min="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Availability</div>
+        <div class="filter-options">
+          <button class="filter-btn active" data-filter="available" data-value="">All</button>
+          <button class="filter-btn" data-filter="available" data-value="true">Available Now</button>
+        </div>
+      </div>
+
+      <button class="btn btn-outline btn-sm" id="resetFilters" style="width:100%; justify-content: center;">Clear All Filters</button>
+    </aside>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="sort-bar">
+        <div>
+          <p class="results-count"><strong id="resultCount">0</strong> properties found</p>
+          <div class="active-filters" id="activeFilters"></div>
+        </div>
+        <select class="sort-select" id="sortSelect">
+          <option value="">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+
+      <div class="grid-2" id="listingsGrid">
+        <div class="loading">Loading properties…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="margin-top: 0;">
+  <a href="/" class="nav-logo">Noir <span>Villas</span></a>
+  <p>© 2025 Noir Villas. All rights reserved.</p>
+  <p>Luxury Urban Residences Worldwide</p>
+</footer>
+
+<script>
+  const filters = { city: '', type: '', bedrooms: '', available: '', minPrice: '', maxPrice: '', sort: '' };
+
+  // Read URL params on load
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('search')) filters.search = urlParams.get('search');
+  if (urlParams.get('type')) filters.type = urlParams.get('type');
+  if (urlParams.get('guests')) filters.guests = urlParams.get('guests');
+  if (urlParams.get('maxPrice')) filters.maxPrice = urlParams.get('maxPrice');
+
+  async function loadListings() {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v); });
+
+    try {
+      const res = await fetch(`/api/villas?${params.toString()}`);
+      const { data, count } = await res.json();
+      document.getElementById('resultCount').textContent = count;
+
+      const grid = document.getElementById('listingsGrid');
+      if (!data.length) {
+        grid.innerHTML = `
+          <div class="no-results" style="grid-column: 1/-1">
+            <h3>No properties found</h3>
+            <p>Try adjusting your filters to discover more residences</p>
+          </div>`;
+        return;
+      }
+      grid.innerHTML = data.map(v => createVillaCard(v)).join('');
+      renderActiveFilters();
+    } catch (e) {
+      document.getElementById('listingsGrid').innerHTML = '<p class="loading">Error loading properties.</p>';
+    }
+  }
+
+  function createVillaCard(v) {
+    return `
+      <a href="/villa/${v.id}" class="villa-card">
+        <div class="villa-card-image">
+          <img src="${v.thumbnail}" alt="${v.name}" loading="lazy">
+          <div class="villa-card-badge">${v.type}</div>
+          ${!v.available ? `<div class="villa-unavailable-overlay"><span>Unavailable</span></div>` : ''}
+        </div>
+        <div class="villa-card-body">
+          <p class="villa-card-location">${v.location}</p>
+          <h3 class="villa-card-name">${v.name}</h3>
+          <div class="villa-card-meta">
+            <span>🛏 ${v.bedrooms} bed</span>
+            <span>🚿 ${v.bathrooms} bath</span>
+            <span>👥 ${v.guests} guests</span>
+            <span>📐 ${v.sqft ? v.sqft.toLocaleString() + ' sqft' : ''}</span>
+          </div>
+          <div class="villa-card-footer">
+            <div class="villa-price">
+              <span class="amount">$${v.price.toLocaleString()}</span>
+              <span class="per"> / night</span>
+            </div>
+            <div class="villa-rating">
+              <span class="star">★</span>
+              <span>${v.rating > 0 ? `${v.rating} (${v.reviews})` : 'New'}</span>
+            </div>
+          </div>
+        </div>
+      </a>
+    `;
+  }
+
+  function renderActiveFilters() {
+    const container = document.getElementById('activeFilters');
+    const labels = { city: 'City', type: 'Type', bedrooms: 'Beds', available: 'Available', minPrice: 'Min $', maxPrice: 'Max $', search: 'Search', guests: 'Guests' };
+    const tags = Object.entries(filters)
+      .filter(([k, v]) => v && k !== 'sort')
+      .map(([k, v]) => `<span class="filter-tag">${labels[k] || k}: ${v} <button onclick="clearFilter('${k}')">×</button></span>`)
+      .join('');
+    container.innerHTML = tags;
+  }
+
+  function clearFilter(key) {
+    filters[key] = '';
+    document.querySelectorAll(`[data-filter="${key}"]`).forEach(b => b.classList.remove('active'));
+    const defaultBtn = document.querySelector(`[data-filter="${key}"][data-value=""]`);
+    if (defaultBtn) defaultBtn.classList.add('active');
+    if (key === 'minPrice') document.getElementById('minPrice').value = '';
+    if (key === 'maxPrice') document.getElementById('maxPrice').value = '';
+    loadListings();
+  }
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filterType = btn.dataset.filter;
+      document.querySelectorAll(`[data-filter="${filterType}"]`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filters[filterType] = btn.dataset.value;
+      loadListings();
+    });
+  });
+
+  // Price inputs
+  let priceTimer;
+  ['minPrice', 'maxPrice'].forEach(id => {
+    document.getElementById(id).addEventListener('input', (e) => {
+      clearTimeout(priceTimer);
+      priceTimer = setTimeout(() => {
+        filters[id] = e.target.value;
+        loadListings();
+      }, 500);
+    });
+  });
+
+  // Sort
+  document.getElementById('sortSelect').addEventListener('change', (e) => {
+    filters.sort = e.target.value;
+    loadListings();
+  });
+
+  // Reset
+  document.getElementById('resetFilters').addEventListener('click', () => {
+    Object.keys(filters).forEach(k => filters[k] = '');
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filter-btn[data-value=""]').forEach(b => b.classList.add('active'));
+    document.getElementById('minPrice').value = '';
+    document.getElementById('maxPrice').value = '';
+    document.getElementById('sortSelect').value = '';
+    loadListings();
+  });
+
+  loadListings();
+</script>
+</body>
+</html>

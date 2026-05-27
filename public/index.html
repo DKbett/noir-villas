@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noir Villas — Urban Luxury Residences</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.05);
+      animation: heroZoom 12s ease-out forwards;
+    }
+
+    @keyframes heroZoom { to { transform: scale(1); } }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(8,8,8,0.88) 0%,
+        rgba(8,8,8,0.5) 60%,
+        rgba(8,8,8,0.2) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      padding: 0 48px;
+      animation: heroFadeUp 1.2s ease-out 0.3s both;
+    }
+
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(52px, 7vw, 80px);
+      font-weight: 300;
+      line-height: 1.0;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+    }
+
+    .hero-title em { font-style: italic; color: var(--gold-light); }
+
+    .hero-subtitle {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 40px;
+      max-width: 480px;
+    }
+
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    /* SEARCH BAR */
+    .search-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      background: rgba(14,14,14,0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 24px 48px;
+      z-index: 2;
+    }
+
+    .search-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .search-field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .search-field input, .search-field select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 0;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .search-field input::placeholder { color: var(--text-muted); }
+
+    .search-field input:focus, .search-field select:focus {
+      border-color: var(--gold);
+    }
+
+    .search-field select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5754' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 4px center;
+      padding-right: 20px;
+    }
+
+    /* FEATURES */
+    .features {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 32px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: border-color var(--transition);
+    }
+
+    .feature-item:hover { border-color: var(--border-light); }
+
+    .feature-icon {
+      font-size: 28px;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .feature-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* FEATURED SECTION */
+    .featured-section {
+      padding: 100px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    /* STATS */
+    .stats-section {
+      padding: 80px 0;
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 40px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: var(--serif);
+      font-size: 52px;
+      font-weight: 300;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-number span { color: var(--gold); }
+
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 120px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(201,169,110,0.06) 0%, transparent 70%);
+    }
+
+    .cta-content { position: relative; z-index: 1; }
+
+    .cta-title {
+      font-family: var(--serif);
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 300;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .cta-text {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin: 0 auto 40px;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    footer p {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 1024px) {
+      .search-inner { grid-template-columns: 1fr 1fr; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-item:nth-child(2) { border-right: none; }
+    }
+
+    @media (max-width: 768px) {
+      .hero-content { padding: 0 24px; }
+      .search-bar { padding: 20px 24px; }
+      .search-inner { grid-template-columns: 1fr; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="/" class="nav-logo">Noir <span>Villas</span></a>
+  <ul class="nav-links">
+    <li><a href="/listings">Properties</a></li>
+    <li><a href="/admin">Admin</a></li>
+    <li><a href="/listings" class="nav-cta">Browse All</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Urban Luxury Residences</p>
+    <h1 class="hero-title">Live <em>Above</em><br>the Ordinary</h1>
+    <p class="hero-subtitle">Curated collection of the world's most exceptional urban residences. From Manhattan penthouses to Beverly Hills estates — every stay, a statement.</p>
+    <div class="hero-actions">
+      <a href="/listings" class="btn btn-gold">Explore Properties</a>
+      <a href="#featured" class="btn btn-outline">Featured Homes</a>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <div class="search-inner">
+      <div class="search-field">
+        <label>Destination</label>
+        <input type="text" id="searchDest" placeholder="City, neighbourhood…" />
+      </div>
+      <div class="search-field">
+        <label>Property Type</label>
+        <select id="searchType">
+          <option value="">All Types</option>
+          <option>Penthouse</option>
+          <option>Loft</option>
+          <option>Apartment</option>
+          <option>Villa</option>
+          <option>Townhouse</option>
+        </select>
+      </div>
+      <div class="search-field">
+        <label>Guests</label>
+        <select id="searchGuests">
+          <option value="">Any</option>
+          <option value="2">2+</option>
+          <option value="4">4+</option>
+          <option value="6">6+</option>
+          <option value="8">8+</option>
+        </select>
+      </div>
+      <div class="search-field">
+        <label>Budget / Night</label>
+        <select id="searchBudget">
+          <option value="">Any</option>
+          <option value="1500">Under $1,500</option>
+          <option value="2500">Under $2,500</option>
+          <option value="5000">Under $5,000</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" id="searchBtn" style="white-space:nowrap; padding: 14px 28px;">Search</button>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">◈</div>
+        <h3 class="feature-title">Curated Selection</h3>
+        <p class="feature-desc">Every property hand-selected and inspected by our team for uncompromising standards.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">◈</div>
+        <h3 class="feature-title">White Glove Service</h3>
+        <p class="feature-desc">Dedicated concierge from booking to checkout. We anticipate your every need.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">◈</div>
+        <h3 class="feature-title">Instant Confirmation</h3>
+        <p class="feature-desc">Secure your residence in minutes. Real-time availability, guaranteed.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">◈</div>
+        <h3 class="feature-title">Private & Discreet</h3>
+        <p class="feature-desc">Your privacy is paramount. Vetted guests only. Complete discretion assured.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED VILLAS -->
+<section class="featured-section" id="featured">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">Handpicked Residences</p>
+        <h2 class="section-title">Featured Properties</h2>
+      </div>
+      <a href="/listings" class="btn btn-outline">View All</a>
+    </div>
+    <div class="grid-3" id="featuredGrid">
+      <div class="loading">Loading residences…</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">6<span>+</span></div>
+        <div class="stat-label">Premier Cities</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">50<span>+</span></div>
+        <div class="stat-label">Luxury Properties</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">4.9<span>★</span></div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">2k<span>+</span></div>
+        <div class="stat-label">Discerning Guests</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-content">
+    <p class="section-eyebrow" style="margin-bottom: 16px;">Own a Luxury Property?</p>
+    <h2 class="cta-title">List Your Residence<br>with Noir Villas</h2>
+    <p class="cta-text">Join an exclusive portfolio of the world's finest urban properties. We handle everything — so you can simply earn.</p>
+    <a href="/admin" class="btn btn-ghost">Access Admin Portal</a>
+  </div>
+</section>
+
+<footer>
+  <a href="/" class="nav-logo">Noir <span>Villas</span></a>
+  <p>© 2025 Noir Villas. All rights reserved.</p>
+  <p>Luxury Urban Residences Worldwide</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Load featured villas
+  async function loadFeatured() {
+    try {
+      const res = await fetch('/api/villas/featured');
+      const { data } = await res.json();
+      const grid = document.getElementById('featuredGrid');
+      if (!data.length) { grid.innerHTML = '<p class="loading">No featured properties available.</p>'; return; }
+      grid.innerHTML = data.map(v => createVillaCard(v)).join('');
+    } catch (e) {
+      document.getElementById('featuredGrid').innerHTML = '<p class="loading">Unable to load properties.</p>';
+    }
+  }
+
+  function createVillaCard(v) {
+    return `
+      <a href="/villa/${v.id}" class="villa-card">
+        <div class="villa-card-image">
+          <img src="${v.thumbnail}" alt="${v.name}" loading="lazy">
+          <div class="villa-card-badge">${v.type}</div>
+          ${!v.available ? `<div class="villa-unavailable-overlay"><span>Unavailable</span></div>` : ''}
+        </div>
+        <div class="villa-card-body">
+          <p class="villa-card-location">${v.location}</p>
+          <h3 class="villa-card-name">${v.name}</h3>
+          <div class="villa-card-meta">
+            <span>🛏 ${v.bedrooms} bed</span>
+            <span>🚿 ${v.bathrooms} bath</span>
+            <span>👥 ${v.guests} guests</span>
+          </div>
+          <div class="villa-card-footer">
+            <div class="villa-price">
+              <span class="amount">$${v.price.toLocaleString()}</span>
+              <span class="per"> / night</span>
+            </div>
+            <div class="villa-rating">
+              <span class="star">★</span>
+              <span>${v.rating} (${v.reviews})</span>
+            </div>
+          </div>
+        </div>
+      </a>
+    `;
+  }
+
+  // Search redirect
+  document.getElementById('searchBtn').addEventListener('click', () => {
+    const dest = document.getElementById('searchDest').value.trim();
+    const type = document.getElementById('searchType').value;
+    const guests = document.getElementById('searchGuests').value;
+    const budget = document.getElementById('searchBudget').value;
+    const params = new URLSearchParams();
+    if (dest) params.set('search', dest);
+    if (type) params.set('type', type);
+    if (guests) params.set('guests', guests);
+    if (budget) params.set('maxPrice', budget);
+    window.location.href = `/listings?${params.toString()}`;
+  });
+
+  loadFeatured();
+</script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Noir Villas</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding-top: 72px; background: var(--bg-void); }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 72px);
+    }
+
+    /* SIDEBAR */
+    .admin-sidebar {
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      position: sticky;
+      top: 72px;
+      height: calc(100vh - 72px);
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 0 24px 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .sidebar-logo p {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .sidebar-nav { list-style: none; }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all var(--transition);
+      border-left: 2px solid transparent;
+    }
+
+    .sidebar-nav li a:hover { color: var(--text-primary); background: var(--bg-raised); }
+    .sidebar-nav li a.active { color: var(--gold); border-left-color: var(--gold); background: var(--gold-muted); }
+
+    .sidebar-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    /* MAIN CONTENT */
+    .admin-main { padding: 40px 48px; }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+    }
+
+    .admin-header h1 {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 300;
+    }
+
+    /* STAT CARDS */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .stat-card-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .stat-card-value {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 300;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .stat-card-value.gold { color: var(--gold); }
+
+    /* TABLE */
+    .table-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      padding: 12px 20px;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-weight: 400;
+    }
+
+    td {
+      padding: 16px 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: var(--bg-raised); }
+
+    td strong { color: var(--text-primary); font-weight: 400; }
+
+    .td-actions { display: flex; gap: 8px; }
+
+    /* TABS */
+    .tab-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      padding: 14px 24px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-bottom: -1px;
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .tab-btn:hover { color: var(--text-secondary); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* MODAL FORM */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      max-width: 640px;
+      width: 92%;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform var(--transition);
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .modal-header h3 {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 300;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+
+    .modal-close:hover { color: var(--text-primary); }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .search-input {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition);
+      width: 240px;
+    }
+
+    .search-input:focus { border-color: var(--gold); }
+
+    @media (max-width: 1024px) {
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar" class="scrolled">
+  <a href="/" class="nav-logo">Noir <span>Villas</span></a>
+  <ul class="nav-links">
+    <li><a href="/listings">Properties</a></li>
+    <li><a href="/admin" class="active">Admin</a></li>
+    <li><a href="/" class="nav-cta">View Site</a></li>
+  </ul>
+</nav>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo">
+      <a href="/" class="nav-logo" style="font-size:18px;">Noir <span>Villas</span></a>
+      <p>Management Portal</p>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showTab('dashboard')">◈ &nbsp; Dashboard</a></li>
+      <li><a href="#" onclick="showTab('villas')">⬜ &nbsp; Properties</a></li>
+      <li><a href="#" onclick="showTab('bookings')">📋 &nbsp; Bookings</a></li>
+      <div class="sidebar-divider"></div>
+      <li><a href="/listings">↗ &nbsp; View Listings</a></li>
+      <li><a href="/">↗ &nbsp; View Homepage</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('dashboard')">Dashboard</button>
+      <button class="tab-btn" onclick="showTab('villas')">Properties</button>
+      <button class="tab-btn" onclick="showTab('bookings')">Bookings</button>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="admin-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p style="color:var(--text-muted); font-size:13px; margin-top:4px;">Platform overview</p>
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card"><div class="stat-card-label">Total Bookings</div><div class="stat-card-value" id="statTotal">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Confirmed</div><div class="stat-card-value" id="statConfirmed">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Pending Review</div><div class="stat-card-value" id="statPending">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Total Revenue</div><div class="stat-card-value gold" id="statRevenue">—</div></div>
+      </div>
+
+      <div class="table-section">
+        <div class="table-header">
+          <h2>Recent Bookings</h2>
+          <button class="btn btn-outline btn-sm" onclick="showTab('bookings')">View All</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Guest</th>
+              <th>Property</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="dashBookingsTable"><tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROPERTIES TAB -->
+    <div class="tab-panel" id="tab-villas">
+      <div class="admin-header">
+        <div>
+          <h1>Properties</h1>
+          <p style="color:var(--text-muted); font-size:13px; margin-top:4px;">Manage your portfolio</p>
+        </div>
+        <button class="btn btn-gold" onclick="openAddVillaModal()">+ Add Property</button>
+      </div>
+
+      <div class="table-section">
+        <div class="table-header">
+          <h2>All Properties</h2>
+          <input type="text" class="search-input" placeholder="Search properties…" id="villaSearch">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Location</th>
+              <th>Type</th>
+              <th>Price/Night</th>
+              <th>Rating</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="villasTable"><tr><td colspan="7" style="text-align:center; padding:40px; color:var(--text-muted)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOOKINGS TAB -->
+    <div class="tab-panel" id="tab-bookings">
+      <div class="admin-header">
+        <div>
+          <h1>Bookings</h1>
+          <p style="color:var(--text-muted); font-size:13px; margin-top:4px;">All reservation records</p>
+        </div>
+        <select class="sort-select" id="bookingStatusFilter" style="background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 32px 10px 16px; color: var(--text-secondary); font-family: var(--sans); font-size:13px; outline:none; cursor:pointer; appearance:none;">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="checked-in">Checked In</option>
+          <option value="checked-out">Checked Out</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="table-section">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Guest</th>
+              <th>Property</th>
+              <th>Dates</th>
+              <th>Guests</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTable"><tr><td colspan="8" style="text-align:center; padding:40px; color:var(--text-muted)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD VILLA MODAL -->
+<div class="modal-overlay" id="addVillaModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add New Property</h3>
+      <button class="modal-close" onclick="closeModal('addVillaModal')">×</button>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Property Name *</label><input type="text" class="form-input" id="vName" placeholder="The Grand Loft"></div>
+      <div class="form-group"><label class="form-label">Type *</label><select class="form-select" id="vType"><option>Penthouse</option><option>Loft</option><option>Apartment</option><option>Villa</option><option>Townhouse</option></select></div>
+      <div class="form-group"><label class="form-label">Location *</label><input type="text" class="form-input" id="vLocation" placeholder="Manhattan, New York"></div>
+      <div class="form-group"><label class="form-label">City *</label><input type="text" class="form-input" id="vCity" placeholder="New York"></div>
+      <div class="form-group"><label class="form-label">Price / Night *</label><input type="number" class="form-input" id="vPrice" placeholder="1200"></div>
+      <div class="form-group"><label class="form-label">Square Footage</label><input type="number" class="form-input" id="vSqft" placeholder="2000"></div>
+      <div class="form-group"><label class="form-label">Bedrooms *</label><input type="number" class="form-input" id="vBedrooms" placeholder="3" min="1"></div>
+      <div class="form-group"><label class="form-label">Bathrooms *</label><input type="number" class="form-input" id="vBathrooms" placeholder="2" min="1"></div>
+      <div class="form-group"><label class="form-label">Max Guests *</label><input type="number" class="form-input" id="vGuests" placeholder="6" min="1"></div>
+      <div class="form-group"><label class="form-label">Available</label><select class="form-select" id="vAvailable"><option value="true">Yes</option><option value="false">No</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="vDesc" placeholder="Describe this residence…" rows="4"></textarea></div>
+    <div class="form-group"><label class="form-label">Thumbnail URL</label><input type="text" class="form-input" id="vThumb" placeholder="https://images.unsplash.com/…"></div>
+    <div class="form-group"><label class="form-label">Amenities (comma-separated)</label><input type="text" class="form-input" id="vAmenities" placeholder="Pool, Gym, Concierge, City Views"></div>
+    <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal('addVillaModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitAddVilla()">Create Property</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT STATUS MODAL -->
+<div class="modal-overlay" id="statusModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <h3>Update Status</h3>
+      <button class="modal-close" onclick="closeModal('statusModal')">×</button>
+    </div>
+    <p style="color:var(--text-secondary); font-size:14px; margin-bottom:20px;">Booking <strong id="statusBookingId" style="color:var(--text-primary)"></strong></p>
+    <div class="form-group">
+      <label class="form-label">New Status</label>
+      <select class="form-select" id="newStatus">
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="checked-in">Checked In</option>
+        <option value="checked-out">Checked Out</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
+      <button class="btn btn-outline" onclick="closeModal('statusModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitStatusUpdate()">Update</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let allVillas = [];
+  let allBookings = [];
+  let currentBookingId = '';
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast show ${type}`;
+    setTimeout(() => t.className = 'toast', 3500);
+  }
+
+  function showTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => { if (b.textContent.toLowerCase().includes(name)) b.classList.add('active'); });
+    if (name === 'villas') loadVillas();
+    if (name === 'bookings') loadBookings();
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // STATS
+  async function loadStats() {
+    const res = await fetch('/api/bookings/stats');
+    const { data } = await res.json();
+    document.getElementById('statTotal').textContent = data.total;
+    document.getElementById('statConfirmed').textContent = data.confirmed;
+    document.getElementById('statPending').textContent = data.pending;
+    document.getElementById('statRevenue').textContent = `$${data.revenue.toLocaleString()}`;
+  }
+
+  // DASHBOARD BOOKINGS
+  async function loadDashBookings() {
+    const res = await fetch('/api/bookings');
+    const { data } = await res.json();
+    const tbody = document.getElementById('dashBookingsTable');
+    if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">No bookings yet</td></tr>'; return; }
+    tbody.innerHTML = data.slice(0, 5).map(b => `
+      <tr>
+        <td><strong>${b.guestName}</strong><br><span style="font-size:11px;color:var(--text-muted)">${b.guestEmail}</span></td>
+        <td>${b.villaName}</td>
+        <td>${b.checkIn}</td>
+        <td>${b.checkOut}</td>
+        <td>$${b.totalPrice.toLocaleString()}</td>
+        <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  // VILLAS
+  async function loadVillas(query = '') {
+    const res = await fetch(`/api/villas?search=${encodeURIComponent(query)}`);
+    const { data } = await res.json();
+    allVillas = data;
+    renderVillasTable(data);
+  }
+
+  function renderVillasTable(villas) {
+    const tbody = document.getElementById('villasTable');
+    if (!villas.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">No properties found</td></tr>'; return; }
+    tbody.innerHTML = villas.map(v => `
+      <tr>
+        <td><strong>${v.name}</strong></td>
+        <td>${v.location}</td>
+        <td><span style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted)">${v.type}</span></td>
+        <td>$${v.price.toLocaleString()}</td>
+        <td>${v.rating > 0 ? `★ ${v.rating}` : 'New'}</td>
+        <td><span class="status-badge ${v.available ? 'status-confirmed' : 'status-cancelled'}">${v.available ? 'Available' : 'Unavailable'}</span></td>
+        <td class="td-actions">
+          <button class="btn btn-outline btn-sm" onclick="toggleAvailability('${v.id}', ${v.available})">${v.available ? 'Disable' : 'Enable'}</button>
+          <a href="/villa/${v.id}" class="btn btn-outline btn-sm">View ↗</a>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function toggleAvailability(id, current) {
+    await fetch(`/api/villas/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ available: !current })
+    });
+    showToast(`Property ${!current ? 'enabled' : 'disabled'}`, 'success');
+    loadVillas();
+  }
+
+  document.getElementById('villaSearch').addEventListener('input', (e) => {
+    loadVillas(e.target.value);
+  });
+
+  function openAddVillaModal() { openModal('addVillaModal'); }
+
+  async function submitAddVilla() {
+    const body = {
+      name: document.getElementById('vName').value.trim(),
+      type: document.getElementById('vType').value,
+      location: document.getElementById('vLocation').value.trim(),
+      city: document.getElementById('vCity').value.trim(),
+      price: Number(document.getElementById('vPrice').value),
+      sqft: Number(document.getElementById('vSqft').value) || undefined,
+      bedrooms: Number(document.getElementById('vBedrooms').value),
+      bathrooms: Number(document.getElementById('vBathrooms').value),
+      guests: Number(document.getElementById('vGuests').value),
+      available: document.getElementById('vAvailable').value === 'true',
+      description: document.getElementById('vDesc').value.trim(),
+      thumbnail: document.getElementById('vThumb').value.trim(),
+      amenities: document.getElementById('vAmenities').value.split(',').map(s => s.trim()).filter(Boolean)
+    };
+
+    if (!body.name || !body.location || !body.city || !body.price) {
+      showToast('Please fill all required fields', 'error'); return;
+    }
+
+    const res = await fetch('/api/villas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (res.ok) {
+      showToast('Property created successfully!', 'success');
+      closeModal('addVillaModal');
+      loadVillas();
+    } else {
+      const { error } = await res.json();
+      showToast(error || 'Failed to create property', 'error');
+    }
+  }
+
+  // BOOKINGS
+  async function loadBookings(status = '') {
+    const params = status ? `?status=${status}` : '';
+    const res = await fetch(`/api/bookings${params}`);
+    const { data } = await res.json();
+    allBookings = data;
+    renderBookingsTable(data);
+  }
+
+  function renderBookingsTable(bookings) {
+    const tbody = document.getElementById('bookingsTable');
+    if (!bookings.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">No bookings found</td></tr>'; return; }
+    tbody.innerHTML = bookings.map(b => `
+      <tr>
+        <td style="font-size:11px;color:var(--text-muted)">${b.id}</td>
+        <td><strong>${b.guestName}</strong><br><span style="font-size:11px;color:var(--text-muted)">${b.guestEmail}</span></td>
+        <td>${b.villaName}</td>
+        <td style="font-size:12px">${b.checkIn}<br>${b.checkOut}</td>
+        <td>${b.guests}</td>
+        <td>$${b.totalPrice.toLocaleString()}</td>
+        <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+        <td class="td-actions">
+          <button class="btn btn-outline btn-sm" onclick="openStatusModal('${b.id}', '${b.status}')">Status</button>
+          <button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id}')">Cancel</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('bookingStatusFilter').addEventListener('change', (e) => {
+    loadBookings(e.target.value);
+  });
+
+  function openStatusModal(id, currentStatus) {
+    currentBookingId = id;
+    document.getElementById('statusBookingId').textContent = id;
+    document.getElementById('newStatus').value = currentStatus;
+    openModal('statusModal');
+  }
+
+  async function submitStatusUpdate() {
+    const status = document.getElementById('newStatus').value;
+    const res = await fetch(`/api/bookings/${currentBookingId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    if (res.ok) {
+      showToast('Status updated', 'success');
+      closeModal('statusModal');
+      loadBookings(document.getElementById('bookingStatusFilter').value);
+    } else {
+      showToast('Failed to update status', 'error');
+    }
+  }
+
+  async function cancelBooking(id) {
+    if (!confirm('Cancel this booking?')) return;
+    await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
+    showToast('Booking cancelled', 'success');
+    loadBookings(document.getElementById('bookingStatusFilter').value);
+    loadStats();
+  }
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+  });
+
+  // Init
+  loadStats();
+  loadDashBookings();
+</script>
+</body>
+</html>
